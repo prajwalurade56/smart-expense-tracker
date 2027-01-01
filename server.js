@@ -328,14 +328,20 @@ app.use((req, res) => {
 });
 
 async function start() {
-  await pool.query("SELECT 1");
-  await sessionStore.onReady();
-  app.listen(PORT, () => {
-    console.log(`SmartSpend server running at http://localhost:${PORT}`);
+  
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`SmartSpend server running on port ${PORT}`);
   });
+
+  
+  try {
+    await pool.query("SELECT 1");
+    console.log("Database connected successfully!");
+    await sessionStore.onReady();
+    console.log("Session store initialized!");
+  } catch (error) {
+    console.error("Database connection error:", error.message);
+  }
 }
 
-start().catch((error) => {
-  console.error("Server startup failed:", error.message);
-  process.exit(1);
-});
+start();
